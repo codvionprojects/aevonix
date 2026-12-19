@@ -1,6 +1,17 @@
 (function () {
   'use strict';
 
+  // GitHub Pages serves .html aliases and sends trailing slashes to 404.html.
+  const { pathname, search, hash } = window.location;
+  const route = pathname.match(/^\/(index|about|services|blog|contact|faq|404)(?:\.html)?\/?$/);
+  if (route) {
+    const canonicalPath = route[1] === 'index' ? '/' : '/' + route[1];
+    if (pathname !== canonicalPath) {
+      window.location.replace(canonicalPath + search + hash);
+      return;
+    }
+  }
+
   const navbar = document.getElementById('navbar');
   if (navbar) {
     const onScroll = () => {
@@ -27,10 +38,10 @@
     });
   }
 
-  const currentPage = window.location.pathname.split('/').pop() || 'index';
+  const currentPage = pathname.slice(1) || '/';
   document.querySelectorAll('.nav-links a, .nav-mobile a').forEach(a => {
     const href = a.getAttribute('href');
-    if (href === currentPage || (currentPage === '' && href === 'index')) {
+    if (href === currentPage) {
       a.classList.add('active');
     }
   });
